@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інформація про автомобіль</title>
+    <link rel="stylesheet" href="../Lesson_29/scss/style.css">
+    
+</head>
+<body>
+
+    <div class="container">
+        <h1>Керування автомобілем</h1>
+        
+        <div class="info-section">
+            <h2>Інформація про автомобіль</h2>
+            <div id="carInfo">
+                </div>
+            <button id="displayInfoBtn">Оновити інформацію</button>
+        </div>
+
+        <div class="form-section">
+            <h2>Додати водія</h2>
+            <input type="text" id="driverNameInput" placeholder="Ім'я водія">
+            <button id="addDriverBtn">Додати</button>
+            <div id="addDriverOutput" class="output"></div>
+        </div>
+
+        <div class="form-section">
+            <h2>Перевірити водія</h2>
+            <input type="text" id="checkDriverInput" placeholder="Ім'я водія">
+            <button id="checkDriverBtn">Перевірити</button>
+            <div id="checkDriverOutput" class="output"></div>
+        </div>
+
+        <div class="form-section">
+            <h2>Розрахунок подорожі</h2>
+            <input type="number" id="distanceInput" placeholder="Відстань (км)">
+            <button id="calculateTripBtn">Розрахувати</button>
+            <div id="calculateTripOutput" class="output"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Об'єкт 'car' з усіма методами, як було раніше
+        const car = {
+          manufacturer: 'Toyota',
+          model: 'Camry',
+          year: 2022,
+          avgSpeed: 90, // км/год
+          fuelTankCapacity: 60, // літрів
+          fuelConsumption: 8, // літрів на 100 км
+          drivers: ['Олександр', 'Марія'],
+
+          displayInfo() {
+            return `
+              <p><strong>Виробник:</strong> ${this.manufacturer}</p>
+              <p><strong>Модель:</strong> ${this.model}</p>
+              <p><strong>Рік випуску:</strong> ${this.year}</p>
+              <p><strong>Середня швидкість:</strong> ${this.avgSpeed} км/год</p>
+              <p><strong>Обсяг паливного баку:</strong> ${this.fuelTankCapacity} л</p>
+              <p><strong>Витрата палива:</strong> ${this.fuelConsumption} л/100 км</p>
+              <p><strong>Водії:</strong> ${this.drivers.join(', ')}</p>
+            `;
+          },
+
+          addDriver(driverName) {
+            if (!this.drivers.includes(driverName)) {
+              this.drivers.push(driverName);
+              return `Водія '${driverName}' додано до списку.`;
+            } else {
+              return `Водій '${driverName}' вже є у списку.`;
+            }
+          },
+
+          checkDriver(driverName) {
+            return this.drivers.includes(driverName);
+          },
+
+          calculateTrip(distance) {
+            const timeInHours = distance / this.avgSpeed;
+            const breakHours = Math.floor(timeInHours / 4);
+            const totalTime = timeInHours + breakHours;
+            const fuelNeeded = (distance / 100) * this.fuelConsumption;
+
+            let result = `
+              <p><strong>Відстань:</strong> ${distance} км</p>
+              <p><strong>Необхідний час:</strong> ${totalTime.toFixed(2)} годин (включно з ${breakHours} год перерв)</p>
+              <p><strong>Необхідно палива:</strong> ${fuelNeeded.toFixed(2)} л</p>
+            `;
+            if (fuelNeeded > this.fuelTankCapacity) {
+              result += `<p style="color:red;">Увага: Об'єму баку (${this.fuelTankCapacity} л) недостатньо для подолання відстані без дозаправки.</p>`;
+            }
+            return result;
+          }
+        };
+
+        // DOM-елементи
+        const carInfoDiv = document.getElementById('carInfo');
+        const displayInfoBtn = document.getElementById('displayInfoBtn');
+        const driverNameInput = document.getElementById('driverNameInput');
+        const addDriverBtn = document.getElementById('addDriverBtn');
+        const addDriverOutput = document.getElementById('addDriverOutput');
+        const checkDriverInput = document.getElementById('checkDriverInput');
+        const checkDriverBtn = document.getElementById('checkDriverBtn');
+        const checkDriverOutput = document.getElementById('checkDriverOutput');
+        const distanceInput = document.getElementById('distanceInput');
+        const calculateTripBtn = document.getElementById('calculateTripBtn');
+        const calculateTripOutput = document.getElementById('calculateTripOutput');
+
+        // Початкове відображення інформації при завантаженні сторінки
+        carInfoDiv.innerHTML = car.displayInfo();
+
+        // Функції-обробники подій для кнопок
+        // 1. Оновити інформацію про авто
+        displayInfoBtn.addEventListener('click', () => {
+            carInfoDiv.innerHTML = car.displayInfo();
+        });
+
+        // 2. Додати водія
+        addDriverBtn.addEventListener('click', () => {
+            const driverName = driverNameInput.value.trim();
+            if (driverName) {
+                const message = car.addDriver(driverName);
+                addDriverOutput.textContent = message;
+                driverNameInput.value = ''; // Очистити поле
+                carInfoDiv.innerHTML = car.displayInfo(); // Оновити список водіїв
+            } else {
+                addDriverOutput.textContent = 'Будь ласка, введіть ім\'я водія.';
+            }
+        });
+
+        // 3. Перевірити водія
+        checkDriverBtn.addEventListener('click', () => {
+            const driverName = checkDriverInput.value.trim();
+            if (driverName) {
+                const isDriver = car.checkDriver(driverName);
+                if (isDriver) {
+                    checkDriverOutput.textContent = `Водій '${driverName}' є у списку. ✅`;
+                } else {
+                    checkDriverOutput.textContent = `Водія '${driverName}' немає у списку. ❌`;
+                }
+            } else {
+                checkDriverOutput.textContent = 'Будь ласка, введіть ім\'я для перевірки.';
+            }
+        });
+
+        // 4. Розрахувати поїздку
+        calculateTripBtn.addEventListener('click', () => {
+            const distance = parseFloat(distanceInput.value);
+            if (!isNaN(distance) && distance > 0) {
+                const resultHtml = car.calculateTrip(distance);
+                calculateTripOutput.innerHTML = resultHtml;
+            } else {
+                calculateTripOutput.textContent = 'Будь ласка, введіть коректну відстань (число більше 0).';
+            }
+        });
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+
